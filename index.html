@@ -1,1390 +1,1669 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dhan TTS - AI Text to Speech Platform</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-light: #f8fafc;
-            --card-bg: #ffffff;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --gold: #f59e0b;
-            --success: #10b981;
-            --danger: #ef4444;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dhan TTS — AI Voice Studio</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-        body {
-            background-color: var(--bg-light);
-            color: var(--text-dark);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-        /* Utilities */
-        .hidden { display: none !important; }
-        .btn {
-            background-color: var(--primary);
-            color: #ffffff;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-        }
-        .btn:hover { background-color: var(--primary-hover); }
-        .btn:active { transform: scale(0.98); }
-        .btn-outline {
-            background-color: transparent;
-            color: var(--primary);
-            border: 1.5px solid var(--primary);
-        }
-        .btn-outline:hover { background-color: #eef2ff; }
-        .btn-success { background-color: var(--success); }
-        .btn-success:hover { background-color: #059669; }
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gold: #f59e0b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
 
-        /* Auth Screen */
-        #auth-screen {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .auth-card {
-            background: var(--card-bg);
-            width: 100%;
-            max-width: 400px;
-            padding: 32px 24px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-            border: 1px solid var(--border-color);
-            text-align: center;
-        }
-        .auth-logo {
-            width: 64px;
-            height: 64px;
-            object-fit: contain;
-            margin-bottom: 12px;
-            border-radius: 12px;
-        }
-        .auth-title {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: var(--text-dark);
-        }
-        .auth-subtitle {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 24px;
-        }
-        .auth-tabs {
-            display: flex;
-            background: var(--bg-light);
-            padding: 4px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-        .auth-tab {
-            flex: 1;
-            padding: 8px;
-            border: none;
-            background: transparent;
-            font-weight: 600;
-            font-size: 14px;
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        .auth-tab.active {
-            background: var(--card-bg);
-            color: var(--primary);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .form-group {
-            text-align: left;
-            margin-bottom: 16px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-dark);
-        }
-        .form-control {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s;
-            background: #ffffff;
-            color: var(--text-dark);
-        }
-        .form-control:focus { border-color: var(--primary); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Main App Layout */
-        #app-screen {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            max-width: 650px;
-            width: 100%;
-            margin: 0 auto;
-            background: var(--card-bg);
-            min-height: 100vh;
-            box-shadow: 0 0 20px rgba(0,0,0,0.03);
-            position: relative;
-        }
-        .top-header {
-            padding: 14px 20px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #ffffff;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .brand-wrap img {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            object-fit: contain;
-        }
-        .brand-name {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-        .pro-badge {
-            background: #fef3c7;
-            color: #b45309;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
-            border: 1px solid #fde68a;
-        }
+    body {
+      background-color: #eef2f6;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
 
-        .content-area {
-            flex: 1;
-            padding: 20px;
-            padding-bottom: 90px;
-            overflow-y: auto;
-        }
+    /* App Container - Responsive for Mobile & PC */
+    .app-wrapper {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-app);
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+    }
 
-        /* Home Tab */
-        .banner-container {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            border-radius: 14px;
-            overflow: hidden;
-            margin-bottom: 24px;
-            background: #e2e8f0;
-            border: 1px solid var(--border-color);
-        }
-        .banner-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .section-heading {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 14px;
-            color: var(--text-dark);
-        }
-        .voice-group-title {
-            font-size: 13px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--primary);
-            margin: 16px 0 10px;
-        }
-        .demo-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            margin-bottom: 10px;
-        }
-        .demo-info h4 {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-        .demo-info p {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-        .play-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .play-btn.playing { background: var(--danger); }
+    /* Utility Classes */
+    .hidden { display: none !important; }
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
 
-        /* Subscription Tab */
-        .countdown-box {
-            background: linear-gradient(135deg, #4f46e5, #6366f1);
-            color: #ffffff;
-            padding: 16px;
-            border-radius: 14px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .countdown-label {
-            font-size: 13px;
-            opacity: 0.9;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-        .countdown-timer {
-            font-size: 26px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: 1px;
-        }
-        .benefits-card {
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 20px;
-        }
-        .benefit-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 12px;
-            font-size: 14px;
-            line-height: 1.4;
-        }
-        .benefit-item:last-child { margin-bottom: 0; }
-        .check-icon {
-            color: var(--success);
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .price-box {
-            text-align: center;
-            padding: 18px;
-            border: 2px solid var(--primary);
-            border-radius: 14px;
-            background: #eef2ff;
-            margin-bottom: 16px;
-        }
-        .old-price {
-            font-size: 18px;
-            color: var(--text-muted);
-            text-decoration: line-through;
-            margin-right: 8px;
-        }
-        .new-price {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-        .qr-section {
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 20px;
-            text-align: center;
-            margin-top: 16px;
-            margin-bottom: 20px;
-        }
-        .qr-instruction {
-            font-size: 13px;
-            color: var(--text-dark);
-            background: #fef3c7;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            line-height: 1.5;
-            font-weight: 500;
-        }
-        .qr-img {
-            width: 210px;
-            height: 210px;
-            object-fit: contain;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 8px;
-            margin-bottom: 16px;
-            background: #ffffff;
-        }
-        .activation-box {
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-        }
-        .activation-row {
-            display: flex;
-            gap: 10px;
-        }
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      width: 90%;
+      max-width: 420px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown 0.25s ease forwards;
+    }
+    .toast.success i { color: #34d399; }
+    .toast.error i { color: #f87171; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        /* Studio (+) Tab */
-        .textarea-wrap {
-            position: relative;
-            margin-bottom: 14px;
-        }
-        textarea.form-control {
-            min-height: 150px;
-            resize: vertical;
-            line-height: 1.5;
-        }
-        .char-counter {
-            text-align: right;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-        .studio-section {
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 16px;
-        }
-        .voice-options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        .voice-radio-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #ffffff;
-            padding: 12px 14px;
-            border-radius: 10px;
-            border: 1.5px solid var(--border-color);
-            cursor: pointer;
-        }
-        .voice-radio-card input[type="radio"] {
-            accent-color: var(--primary);
-            width: 18px;
-            height: 18px;
-        }
-        .clone-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        .file-input-custom {
-            flex: 1;
-            font-size: 13px;
-            background: #ffffff;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-        .action-btns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 18px;
-        }
-        .audio-player-box {
-            margin-top: 16px;
-            padding: 14px;
-            background: #eef2ff;
-            border-radius: 10px;
-            border: 1px solid #c7d2fe;
-            text-align: center;
-        }
+    /* ================= AUTH SCREEN ================= */
+    #auth-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 24px;
+      background: #ffffff;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      background: var(--primary-light);
+    }
+    .auth-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+    .auth-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .input-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #f8fafc;
+    }
+    .input-box:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
 
-        /* Chat Support Tab */
-        .chat-wrapper {
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 145px);
-            max-height: 650px;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            overflow: hidden;
-            background: var(--bg-light);
-        }
-        .chat-header {
-            background: #ffffff;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .chat-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #e0e7ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-        }
-        .chat-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .chat-title {
-            font-weight: 700;
-            font-size: 15px;
-        }
-        .verified-badge {
-            width: 17px;
-            height: 17px;
-            color: var(--gold);
-        }
-        .chat-messages {
-            flex: 1;
-            padding: 16px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .msg-bubble {
-            max-width: 80%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 14px;
-            line-height: 1.4;
-            position: relative;
-        }
-        .msg-bot {
-            background: #ffffff;
-            color: var(--text-dark);
-            align-self: flex-start;
-            border: 1px solid var(--border-color);
-            border-bottom-left-radius: 4px;
-        }
-        .msg-user {
-            background: var(--primary);
-            color: #ffffff;
-            align-self: flex-end;
-            border-bottom-right-radius: 4px;
-        }
-        .msg-time {
-            display: block;
-            font-size: 10px;
-            margin-top: 4px;
-            opacity: 0.7;
-            text-align: right;
-        }
-        .chat-input-area {
-            background: #ffffff;
-            padding: 10px 12px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 8px;
-            position: sticky;
-            bottom: 0;
-        }
-        .chat-input-area input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            outline: none;
-            font-size: 14px;
-        }
-        .chat-send-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .chat-send-btn:disabled, .chat-input-area input:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+    /* ================= MAIN HEADER ================= */
+    .top-bar {
+      background: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-row img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--primary-light);
+    }
+    .brand-row span {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .pro-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+    .pro-badge.active {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
 
-        /* Profile Tab */
-        .profile-card {
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px 20px;
-            text-align: center;
-        }
-        .email-icon-circle {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: #e0e7ff;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-        }
-        .profile-email {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 20px;
-            word-break: break-all;
-        }
-        .gender-selector {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-        .gender-btn {
-            flex: 1;
-            max-width: 140px;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1.5px solid var(--border-color);
-            background: #ffffff;
-            font-weight: 600;
-            cursor: pointer;
-            color: var(--text-dark);
-        }
-        .gender-btn.selected {
-            border-color: var(--primary);
-            background: #eef2ff;
-            color: var(--primary);
-        }
-        .bio-box {
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 14px;
-            font-size: 14px;
-            color: var(--text-dark);
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
+    /* ================= TAB PAGES ================= */
+    .tab-content {
+      flex: 1;
+      padding: 16px 16px 92px 16px;
+      overflow-y: auto;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        /* Bottom Navigation Bar */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 650px;
-            background: #ffffff;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 8px 4px;
-            z-index: 20;
-        }
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            gap: 4px;
-            padding: 4px 8px;
-        }
-        .nav-item.active { color: var(--primary); }
-        .nav-plus {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: #ffffff !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
-            margin-top: -14px;
-        }
+    /* HOME PAGE */
+    .banner-link {
+      display: block;
+      text-decoration: none;
+      margin-bottom: 18px;
+    }
+    .banner-16-9 {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      position: relative;
+    }
+    .banner-16-9 img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .voice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .voice-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .voice-meta {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .voice-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .male-av { background: #e0e7ff; color: #4338ca; }
+    .female-av { background: #fce7f3; color: #be185d; }
+    .voice-info h4 { font-size: 14px; font-weight: 600; }
+    .voice-info p { font-size: 12px; color: var(--text-muted); }
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .play-btn.playing {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
 
-        /* Smooth Modal Popup */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-        }
-        .modal-overlay.show {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .modal-card {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 28px 24px;
-            max-width: 360px;
-            width: 100%;
-            text-align: center;
-            transform: scale(0.9);
-            transition: transform 0.25s ease;
-            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
-        }
-        .modal-overlay.show .modal-card { transform: scale(1); }
-        .modal-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: #d1fae5;
-            color: var(--success);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-            font-size: 28px;
-        }
-    </style>
+    /* SUBSCRIPTION PAGE */
+    .countdown-box {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #ffffff;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .countdown-box p {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #c7d2fe;
+      margin-bottom: 6px;
+    }
+    .timer-digits {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #fbbf24;
+    }
+    .benefit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+    .benefit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .benefit-list li i {
+      color: var(--success);
+      margin-top: 3px;
+    }
+    .price-box {
+      background: var(--primary-light);
+      border: 1.5px dashed var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .old-price {
+      font-size: 18px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+    .new-price {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .qr-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .qr-instruction {
+      font-size: 13px;
+      color: var(--text-main);
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .qr-img {
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .subscribed-banner {
+      text-align: center;
+      padding: 32px 20px;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border: 1.5px solid #a7f3d0;
+      border-radius: var(--radius-lg);
+    }
+    .subscribed-banner i {
+      font-size: 48px;
+      color: var(--success);
+      margin-bottom: 12px;
+    }
+
+    /* STUDIO (+) PAGE */
+    .textarea-wrap {
+      position: relative;
+    }
+    textarea.tts-input {
+      width: 100%;
+      min-height: 150px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      background: #f8fafc;
+    }
+    textarea.tts-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .char-counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .voice-select-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .voice-radio-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .voice-radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .clone-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .file-input-custom {
+      flex: 1;
+      font-size: 13px;
+      padding: 9px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* CHAT SUPPORT PAGE */
+    #tab-chat {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 132px);
+    }
+    .chat-header-card {
+      background: #ffffff;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ai-bot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .verified-gold {
+      color: #f59e0b;
+      font-size: 15px;
+      margin-left: 4px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+    .msg-bubble {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      position: relative;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-time {
+      display: block;
+      font-size: 10px;
+      margin-top: 5px;
+      opacity: 0.7;
+      text-align: right;
+    }
+    /* Locked Bottom Input inside Chat */
+    .chat-input-locked {
+      background: #ffffff;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .chat-input-locked input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      font-size: 14px;
+      outline: none;
+      background: #f8fafc;
+    }
+    .chat-send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* PROFILE PAGE */
+    .profile-hero {
+      text-align: center;
+      padding: 20px 16px;
+    }
+    .email-avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+    .gender-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .gender-btn {
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .gender-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* BOTTOM NAVIGATION BAR (5 TABS) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-item i {
+      font-size: 18px;
+    }
+    .nav-item.active {
+      color: var(--primary);
+    }
+    .nav-plus-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-top: -14px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    /* MODAL POPUP */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 22px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- AUTHENTICATION SCREEN -->
-    <div id="auth-screen">
-        <div class="auth-card">
-            <img src="logo.png" alt="Dhan TTS Logo" class="auth-logo" onerror="this.style.display='none'">
-            <h1 class="auth-title">Welcome To Dhan TTS</h1>
-            <p class="auth-subtitle">Next-Generation Realistic AI Voice Studio</p>
+<div id="toast-container"></div>
 
-            <div class="auth-tabs">
-                <button class="auth-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
-                <button class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">Sign Up</button>
+<div class="app-wrapper">
+
+  <!-- ==================== 1. AUTHENTICATION INTERFACE ==================== -->
+  <div id="auth-screen">
+    <div class="auth-header">
+      <img src="logo.png" alt="Dhan TTS Logo" class="auth-logo" onerror="this.src='https://placehold.co/120x120/4f46e5/ffffff?text=Dhan+TTS'" />
+      <h1>Welcome To Dhan TTS</h1>
+      <p>Next-Generation Realistic AI Voice Studio</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login-btn" onclick="switchAuthMode('login')">Sign In</div>
+      <div class="auth-tab" id="tab-signup-btn" onclick="switchAuthMode('signup')">Create Account</div>
+    </div>
+
+    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+      <div class="form-group">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" class="input-box" placeholder="Enter your email" required />
+      </div>
+
+      <div class="form-group" id="password-group">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" class="input-box" placeholder="Enter your password" required />
+      </div>
+
+      <a class="forgot-link" id="forgot-pass-link" onclick="handleForgotPassword()">Forgot Password?</a>
+
+      <button type="submit" class="btn btn-primary" id="auth-submit-btn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+  </div>
+
+  <!-- ==================== 2. MAIN APPLICATION INTERFACE ==================== -->
+  <div id="main-app" class="hidden">
+
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-row">
+        <img src="logo.png" alt="Logo" onerror="this.src='https://placehold.co/80x80/4f46e5/ffffff?text=DT'" />
+        <span>Dhan TTS</span>
+      </div>
+      <span class="pro-badge" id="header-plan-badge">Free Plan</span>
+    </header>
+
+    <!-- TAB 1: HOME -->
+    <main id="tab-home" class="tab-content">
+      <!-- 16:9 Banner Ad -->
+      <a href="https://www.kineo.live" target="_blank" rel="noopener noreferrer" class="banner-link">
+        <div class="banner-16-9">
+          <img src="ad.png" alt="Dhan TTS Studio Banner" onerror="this.src='https://placehold.co/800x450/4f46e5/ffffff?text=Dhan+TTS+Ultra+Realistic+AI+Voices'" />
+        </div>
+      </a>
+
+      <!-- 5 Male Demo Voices -->
+      <div class="card">
+        <div class="section-title">
+          <span><i class="fa-solid fa-mars" style="color:#4f46e5; margin-right:6px;"></i> Demo AI Male Voices</span>
+          <span style="font-size:12px; color:var(--text-muted);">5 Voices</span>
+        </div>
+        <div class="voice-list" id="male-demo-list"></div>
+      </div>
+
+      <!-- 5 Female Demo Voices -->
+      <div class="card">
+        <div class="section-title">
+          <span><i class="fa-solid fa-venus" style="color:#db2777; margin-right:6px;"></i> Demo AI Female Voices</span>
+          <span style="font-size:12px; color:var(--text-muted);">5 Voices</span>
+        </div>
+        <div class="voice-list" id="female-demo-list"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: SUBSCRIPTION -->
+    <main id="tab-subscription" class="tab-content hidden">
+      <!-- Shown when user is NOT subscribed -->
+      <div id="unsubscribed-view">
+        <div class="countdown-box">
+          <p>Limited Time Offer Ends In</p>
+          <div class="timer-digits" id="offer-timer">23:59:59</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Pro Subscription Benefits</div>
+          <ul class="benefit-list">
+            <li><i class="fa-solid fa-circle-check"></i> <span>Clean, crystal-clear realistic voice output</span></li>
+            <li><i class="fa-solid fa-circle-check"></i> <span>More natural &amp; realistic than other AI voice platforms</span></li>
+            <li><i class="fa-solid fa-circle-check"></i> <span>Premium male &amp; female studio voices unlocked</span></li>
+            <li><i class="fa-solid fa-circle-check"></i> <span>Upload your own audio to create a custom AI voice clone</span></li>
+            <li><i class="fa-solid fa-circle-check"></i> <span>Full commercial usage rights included</span></li>
+            <li><i class="fa-solid fa-circle-check"></i> <span>24-hour refund guarantee if you are not satisfied with our service</span></li>
+          </ul>
+
+          <div class="price-box">
+            <span class="old-price">₹5,000</span>
+            <span class="new-price">₹100</span>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">One-time activation fee • Lifetime access</p>
+          </div>
+
+          <button class="btn btn-primary" onclick="toggleQrPayment()">
+            <i class="fa-solid fa-crown"></i> Upgrade to Pro
+          </button>
+
+          <!-- QR Code & Telegram Redirect Box -->
+          <div id="qr-payment-box" class="qr-section hidden">
+            <div class="qr-instruction">
+              Take a screenshot of this QR code and pay using any UPI payment app (PhonePe, Paytm, Google Pay, etc.). After completing the payment, tap the <strong>Confirm Payment</strong> button below.
+            </div>
+            <img src="qr.png" alt="UPI Payment QR" class="qr-img" onerror="this.src='https://placehold.co/250x250/ffffff/0f172a?text=UPI+QR+CODE'" />
+            <a href="https://t.me/thekineo?text=I%20have%20purchased%20the%20subscription.%20Please%20activate%20my%20subscription." target="_blank" rel="noopener noreferrer" class="btn btn-success" style="text-decoration:none;">
+              <i class="fa-brands fa-telegram"></i> Confirm Payment
+            </a>
+          </div>
+        </div>
+
+        <!-- Activation Key Section -->
+        <div class="card">
+          <div class="section-title">Have an Activation Key?</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <input type="text" id="activation-key-input" class="input-box" placeholder="Enter Activation Key" />
+          </div>
+          <button class="btn btn-outline" onclick="verifyActivationKey()">
+            <i class="fa-solid fa-key"></i> Activate Subscription
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown AFTER user unlocks subscription -->
+      <div id="subscribed-view" class="hidden">
+        <div class="subscribed-banner">
+          <i class="fa-solid fa-circle-check"></i>
+          <h2 style="font-size:20px; font-weight:800; margin-bottom:8px;">You Have Already Subscribed</h2>
+          <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">
+            Your Dhan TTS Pro Subscription is active and permanently linked to your account. Enjoy unlimited realistic voice generation, voice cloning, and priority support.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: STUDIO (+) TEXT TO SPEECH -->
+    <main id="tab-studio" class="tab-content hidden">
+      <div class="card">
+        <div class="section-title">
+          <span>Text to Speech Studio</span>
+          <span style="font-size:12px; color:var(--primary);">Hindi • English • Hinglish</span>
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea id="tts-prompt" class="tts-input" maxlength="10000" placeholder="Enter the text you want the AI voice to speak (1 to 10,000 characters)..." oninput="updateCharCount()"></textarea>
+          <div class="char-counter"><span id="char-count">0</span> / 10000 characters</div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="generateStudioSpeech()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Voice
+        </button>
+      </div>
+
+      <!-- PRO ONLY SECTION: Voice Selection & Voice Cloning -->
+      <div id="pro-studio-controls" class="hidden">
+        <div class="card">
+          <div class="section-title">
+            <span>Audio Quality &amp; Voice Selection</span>
+            <span style="font-size:11px; background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:6px;">HD Studio Audio</span>
+          </div>
+
+          <div class="voice-select-grid" id="studio-voice-options">
+            <!-- Dhananjay (Male) -->
+            <div class="voice-radio-card selected" data-voice="dhananjay" onclick="selectStudioVoice('dhananjay', this)">
+              <div class="voice-meta">
+                <div class="voice-avatar male-av"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="voice-info">
+                  <h4>Dhananjay</h4>
+                  <p>Natural Indian Male Voice</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-circle-check" style="color:var(--primary); font-size:18px;"></i>
             </div>
 
-            <form id="auth-form" onsubmit="handleAuth(event)">
-                <div class="form-group">
-                    <label for="auth-email">Email Address</label>
-                    <input type="email" id="auth-email" class="form-control" placeholder="Enter your email" required>
+            <!-- Evelyn (Female) -->
+            <div class="voice-radio-card" data-voice="evelyn" onclick="selectStudioVoice('evelyn', this)">
+              <div class="voice-meta">
+                <div class="voice-avatar female-av"><i class="fa-solid fa-user"></i></div>
+                <div class="voice-info">
+                  <h4>Evelyn</h4>
+                  <p>Clear Studio Female Voice</p>
                 </div>
-                <div class="form-group">
-                    <label for="auth-pass">Password</label>
-                    <input type="password" id="auth-pass" class="form-control" placeholder="Enter your password" required>
-                </div>
-                <button type="submit" class="btn" id="auth-submit-btn">Sign In</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- MAIN APPLICATION SCREEN -->
-    <div id="app-screen" class="hidden">
-        <header class="top-header">
-            <div class="brand-wrap">
-                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
-                <span class="brand-name">Dhan TTS</span>
+              </div>
+              <i class="fa-regular fa-circle" style="color:var(--text-muted); font-size:18px;"></i>
             </div>
-            <span id="header-badge" class="pro-badge hidden">PRO UNLOCKED</span>
-        </header>
 
-        <main class="content-area">
-            <!-- 1. HOME SECTION -->
-            <section id="sec-home">
-                <div class="banner-container">
-                    <img src="ad.png" alt="Promotional Banner" onerror="this.alt='Banner Ad (ad.png)'">
+            <!-- Cloned Voice Option (Appears after cloning) -->
+            <div class="voice-radio-card hidden" id="cloned-voice-card" data-voice="cloned" onclick="selectStudioVoice('cloned', this)">
+              <div class="voice-meta">
+                <div class="voice-avatar" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-microphone-lines"></i></div>
+                <div class="voice-info">
+                  <h4>Apka Awaz</h4>
+                  <p>Custom Cloned AI Voice</p>
                 </div>
+              </div>
+              <i class="fa-regular fa-circle" style="color:var(--text-muted); font-size:18px;"></i>
+            </div>
+          </div>
 
-                <h2 class="section-heading">Demo AI Voices</h2>
+          <!-- Voice Cloning Section -->
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+            <div class="section-title" style="font-size:14px; margin-bottom:6px;">Convert Your Voice into AI Clone</div>
+            <p style="font-size:12px; color:var(--text-muted);">Upload a clear voice sample to generate your personal AI voice profile.</p>
+            <div class="clone-row">
+              <input type="file" id="clone-audio-file" accept="audio/*" class="file-input-custom" />
+              <button class="btn btn-primary" style="width:auto; padding:10px 16px;" onclick="cloneUserVoice()">
+                <i class="fa-solid fa-dna"></i> Clone
+              </button>
+            </div>
+          </div>
 
-                <div class="voice-group-title">Male Voices (1 - 5)</div>
-                <div id="male-demos"></div>
-
-                <div class="voice-group-title">Female Voices (6 - 10)</div>
-                <div id="female-demos"></div>
-            </section>
-
-            <!-- 2. SUBSCRIPTION SECTION -->
-            <section id="sec-subscription" class="hidden">
-                <div class="countdown-box">
-                    <div class="countdown-label">Limited Time Offer Ends In</div>
-                    <div class="countdown-timer" id="offer-timer">24:00:00</div>
-                </div>
-
-                <div class="benefits-card">
-                    <h3 class="section-heading" style="margin-bottom: 12px;">Pro Plan Benefits</h3>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>Clean and ultra-realistic voice generation</span></div>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>More natural and realistic voices than other AI platforms</span></div>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>Access to premium Male and Female studio voices</span></div>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>Upload your own audio sample to create an AI voice clone</span></div>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>Full commercial usage rights included</span></div>
-                    <div class="benefit-item"><span class="check-icon">✓</span><span>24-hour refund guarantee if you are not satisfied with the service</span></div>
-                </div>
-
-                <div class="price-box">
-                    <span class="old-price">₹5,000</span>
-                    <span class="new-price">₹100</span>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">One-time activation fee • Lifetime access</p>
-                </div>
-
-                <button class="btn" id="upgrade-btn" onclick="toggleQrSection()">Upgrade to Pro</button>
-
-                <div id="qr-payment-box" class="qr-section hidden">
-                    <div class="qr-instruction">
-                        Take a screenshot of this QR code and complete the payment using any UPI app (PhonePe, Paytm, Google Pay, etc.). After completing the payment, tap the Confirm Payment button below.
-                    </div>
-                    <img src="qr.png" alt="UPI Payment QR" class="qr-img">
-                    <a href="https://t.me/thekineo?text=I%20have%20purchased%20the%20subscription.%20Please%20activate%20my%20subscription." target="_blank" class="btn btn-success" style="text-decoration: none;">
-                        Confirm Payment
-                    </a>
-                </div>
-
-                <div class="activation-box">
-                    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:8px;">Enter Activation Key</label>
-                    <div class="activation-row">
-                        <input type="text" id="activation-key-input" class="form-control" placeholder="Enter activation key">
-                        <button class="btn" style="width: auto; white-space: nowrap;" onclick="verifyActivationKey()">Activate</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 3. (+) STUDIO SECTION -->
-            <section id="sec-studio" class="hidden">
-                <h2 class="section-heading">AI Text to Speech Studio</h2>
-
-                <div class="textarea-wrap">
-                    <textarea id="tts-prompt" class="form-control" maxlength="10000" placeholder="Enter the text you want to convert into speech (1 to 10,000 characters)..." oninput="updateCharCount()"></textarea>
-                    <div class="char-counter"><span id="char-count">0</span> / 10000 characters</div>
-                </div>
-
-                <button class="btn" onclick="handlePrimaryGenerate()">Generate</button>
-
-                <!-- UNLOCKED PRO CONTROLS (HIDDEN UNTIL ACTIVATED) -->
-                <div id="pro-studio-controls" class="hidden">
-                    <div class="studio-section">
-                        <label style="font-size:13px; font-weight:700;">Audio Quality</label>
-                        <select id="audio-quality" class="form-control" style="margin-top:6px;">
-                            <option value="high">Studio HD (48 kHz WAV)</option>
-                            <option value="standard">Standard Clear (44.1 kHz WAV)</option>
-                        </select>
-
-                        <label style="display:block; font-size:13px; font-weight:700; margin-top:16px;">Select AI Voice</label>
-                        <div class="voice-options" id="voice-selection-list">
-                            <label class="voice-radio-card">
-                                <div>
-                                    <strong style="font-size:14px;">Dhananjay</strong>
-                                    <div style="font-size:12px; color:var(--text-muted);">Male • Deep & Clear</div>
-                                </div>
-                                <input type="radio" name="selected_voice" value="dhananjay" checked>
-                            </label>
-
-                            <label class="voice-radio-card">
-                                <div>
-                                    <strong style="font-size:14px;">Evelyn</strong>
-                                    <div style="font-size:12px; color:var(--text-muted);">Female • Natural English</div>
-                                </div>
-                                <input type="radio" name="selected_voice" value="evelyn">
-                            </label>
-
-                            <label class="voice-radio-card hidden" id="cloned-voice-option">
-                                <div>
-                                    <strong style="font-size:14px;">Your Voice</strong>
-                                    <div style="font-size:12px; color:var(--success);">Custom Cloned AI Voice</div>
-                                </div>
-                                <input type="radio" name="selected_voice" value="cloned">
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- VOICE CLONING SECTION -->
-                    <div class="studio-section">
-                        <h4 style="font-size:14px; font-weight:700;">Convert Your Voice into an AI Clone</h4>
-                        <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Upload a clean audio sample to clone your voice profile.</p>
-                        <div class="clone-row">
-                            <input type="file" id="clone-audio-file" accept="audio/*" class="file-input-custom">
-                            <button class="btn btn-outline" style="width:auto; padding:10px 16px;" onclick="cloneUserVoice()">Clone</button>
-                        </div>
-                    </div>
-
-                    <div class="action-btns">
-                        <button class="btn" onclick="synthesizeAndPrepareAudio()">Generate</button>
-                        <button class="btn btn-success" id="download-audio-btn" onclick="downloadGeneratedAudio()">Download</button>
-                    </div>
-
-                    <div id="audio-result-box" class="audio-player-box hidden">
-                        <p style="font-size:13px; font-weight:600; color:var(--primary); margin-bottom:8px;">Audio Ready</p>
-                        <audio id="tts-audio-player" controls style="width:100%; height:36px;"></audio>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. CHAT SUPPORT SECTION -->
-            <section id="sec-chat" class="hidden">
-                <div class="chat-wrapper">
-                    <div class="chat-header">
-                        <div class="chat-avatar">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="11" width="18" height="10" rx="2"/>
-                                <circle cx="12" cy="5" r="2"/>
-                                <path d="M12 7v4"/>
-                                <line x1="8" y1="16" x2="8" y2="16"/>
-                                <line x1="16" y1="16" x2="16" y2="16"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="chat-title-wrap">
-                                <span class="chat-title">Dhan TTS</span>
-                                <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
-                                </svg>
-                            </div>
-                            <div style="font-size:11px; color:var(--success); font-weight:600;">Official Support</div>
-                        </div>
-                    </div>
-
-                    <div class="chat-messages" id="chat-messages-list"></div>
-
-                    <form class="chat-input-area" onsubmit="sendChatMessage(event)">
-                        <input type="text" id="chat-input" placeholder="Subscribe to unlock live chat..." disabled>
-                        <button type="submit" class="chat-send-btn" id="chat-send-btn" disabled>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <line x1="22" y1="2" x2="11" y2="13"></line>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                            </svg>
-                        </button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- 5. PROFILE SECTION -->
-            <section id="sec-profile" class="hidden">
-                <div class="profile-card">
-                    <div class="email-icon-circle">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                    </div>
-
-                    <div class="profile-email" id="profile-email-display">user@example.com</div>
-
-                    <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">SELECT GENDER</label>
-                    <div class="gender-selector">
-                        <button type="button" class="gender-btn selected" id="gender-male" onclick="selectGender('Male')">Male</button>
-                        <button type="button" class="gender-btn" id="gender-female" onclick="selectGender('Female')">Female</button>
-                    </div>
-
-                    <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">BIO</label>
-                    <div class="bio-box">Made By Dhananjay Dwivedi</div>
-
-                    <button class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
-                </div>
-            </section>
-        </main>
-
-        <!-- BOTTOM NAVIGATION BAR -->
-        <nav class="bottom-nav">
-            <button class="nav-item active" id="nav-home" onclick="navigate('home')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                <span>Home</span>
+          <!-- Generate & Download Buttons -->
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="generateStudioSpeech()">
+              <i class="fa-solid fa-play"></i> Generate
             </button>
-
-            <button class="nav-item" id="nav-subscription" onclick="navigate('subscription')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>Subscription</span>
+            <button class="btn btn-outline" onclick="downloadGeneratedAudio()">
+              <i class="fa-solid fa-download"></i> Download
             </button>
-
-            <button class="nav-item" id="nav-studio" onclick="navigate('studio')">
-                <div class="nav-plus">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                </div>
-            </button>
-
-            <button class="nav-item" id="nav-chat" onclick="navigate('chat')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span>Chat</span>
-            </button>
-
-            <button class="nav-item" id="nav-profile" onclick="navigate('profile')">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span>Profile</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- SMOOTH POPUP MODAL -->
-    <div class="modal-overlay" id="popup-modal">
-        <div class="modal-card">
-            <div class="modal-icon">✓</div>
-            <h3 style="font-size:19px; font-weight:700; margin-bottom:8px;">Payment Successful</h3>
-            <p style="font-size:15px; color:var(--text-muted); margin-bottom:20px; line-height:1.4;" id="popup-message">
-                Your Dhan TTS subscription has been unlocked.
-            </p>
-            <button class="btn" onclick="closeModal()">Continue</button>
+          </div>
         </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: CHAT SUPPORT -->
+    <main id="tab-chat" class="tab-content hidden">
+      <div class="chat-header-card">
+        <div class="ai-bot-avatar">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div>
+          <div style="font-weight:700; font-size:15px; display:flex; align-items:center;">
+            Dhan TTS <i class="fa-solid fa-circle-check verified-gold" title="Verified Support"></i>
+          </div>
+          <div style="font-size:12px; color:var(--success); font-weight:500;">Official AI Support Assistant</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages-box">
+        <!-- Permanent Initial Greeting Message -->
+        <div class="msg-bubble msg-bot">
+          Mai apka kaise madad kar sakta hoon
+          <span class="msg-time" id="initial-chat-time"></span>
+        </div>
+      </div>
+
+      <!-- Locked Chat Input Box -->
+      <form class="chat-input-locked" onsubmit="sendChatMessage(event)">
+        <input type="text" id="chat-input-field" placeholder="Type your message here..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn" aria-label="Send">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </main>
+
+    <!-- TAB 5: PROFILE -->
+    <main id="tab-profile" class="tab-content hidden">
+      <div class="card profile-hero">
+        <div class="email-avatar-circle">
+          <i class="fa-solid fa-envelope"></i>
+        </div>
+        <h3 id="profile-email-display" style="font-size:16px; font-weight:700; word-break:break-all;">user@example.com</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+          <i class="fa-solid fa-code" style="color:var(--primary);"></i> Made By Dhananjay Dwivedi
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Select Gender</div>
+        <div class="gender-selector">
+          <button type="button" class="gender-btn" id="gender-male-btn" onclick="saveGender('Male')">
+            <i class="fa-solid fa-mars"></i> Male
+          </button>
+          <button type="button" class="gender-btn" id="gender-female-btn" onclick="saveGender('Female')">
+            <i class="fa-solid fa-venus"></i> Female
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" style="color:var(--danger); border-color:#fecaca;" onclick="handleLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+      </button>
+    </main>
+
+    <!-- BOTTOM 5-TAB NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="subscription" onclick="switchTab('subscription')">
+        <i class="fa-solid fa-crown"></i>
+        <span>Subscription</span>
+      </button>
+      <button class="nav-item" data-tab="studio" onclick="switchTab('studio')">
+        <div class="nav-plus-btn"><i class="fa-solid fa-plus"></i></div>
+      </button>
+      <button class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+        <i class="fa-solid fa-comment-dots"></i>
+        <span>Chat</span>
+      </button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+        <i class="fa-solid fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+  </div>
+</div>
+
+<!-- SUCCESS UNLOCK POPUP MODAL -->
+<div id="unlock-modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div style="width:64px; height:64px; border-radius:50%; background:#dcfce7; color:#16a34a; display:inline-flex; align-items:center; justify-content:center; font-size:32px; margin-bottom:14px;">
+      <i class="fa-solid fa-check"></i>
     </div>
+    <h3 style="font-size:19px; font-weight:800; margin-bottom:8px;">Payment Done!</h3>
+    <p style="font-size:14px; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">
+      Aapka Dhan TTS ka subscription unlock ho gya
+    </p>
+    <button class="btn btn-primary" onclick="closeUnlockModal()">Continue to Studio</button>
+  </div>
+</div>
 
-    <script>
-        // --- APPLICATION STATE ---
-        let isPro = localStorage.getItem('dhan_tts_pro') === 'true';
-        let userEmail = localStorage.getItem('dhan_tts_email') || '';
-        let authMode = 'signin';
-        let generatedWavBlob = null;
-        let currentPlayingBtn = null;
+<!-- FIREBASE & APPLICATION LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const demoVoicesData = {
-            male: [
-                { id: 1, name: "Male Voice 1 — Dhananjay", desc: "Deep Narrative & Documentary", text: "Welcome to Dhan TTS. Experience studio quality natural voice synthesis.", pitch: 0.85, rate: 0.95 },
-                { id: 2, name: "Male Voice 2 — Aarav", desc: "Energetic Commercial & Promo", text: "Transform your scripts into engaging audio in just one click.", pitch: 1.0, rate: 1.05 },
-                { id: 3, name: "Male Voice 3 — Vikram", desc: "Calm & Authoritative News", text: "Crystal clear pronunciation crafted for professional creators.", pitch: 0.8, rate: 0.92 },
-                { id: 4, name: "Male Voice 4 — Kabir", desc: "Conversational Podcast Host", text: "Hello everyone, today we are exploring the future of AI audio.", pitch: 1.05, rate: 1.0 },
-                { id: 5, name: "Male Voice 5 — Rohan", desc: "Warm Storytelling Tone", text: "Every great story deserves a voice that brings emotions to life.", pitch: 0.9, rate: 0.9 }
-            ],
-            female: [
-                { id: 6, name: "Female Voice 6 — Evelyn", desc: "Soft & Natural English", text: "Hi there! I am Evelyn, ready to bring clarity to your projects.", pitch: 1.25, rate: 0.98 },
-                { id: 7, name: "Female Voice 7 — Ananya", desc: "Warm & Expressive Assistant", text: "Welcome to Dhan TTS, where your words become lifelike speech.", pitch: 1.35, rate: 1.0 },
-                { id: 8, name: "Female Voice 8 — Sophia", desc: "Professional Corporate Presenter", text: "Deliver impactful presentations with our realistic voice engine.", pitch: 1.2, rate: 0.95 },
-                { id: 9, name: "Female Voice 9 — Meera", desc: "Soothing Audiobook Narrator", text: "Sit back and listen to smooth, uninterrupted narration.", pitch: 1.3, rate: 0.9 },
-                { id: 10, name: "Female Voice 10 — Clara", desc: "Bright & Upbeat Social Media", text: "Create viral videos effortlessly with ultra-clean AI voices.", pitch: 1.4, rate: 1.06 }
-            ]
-        };
+  // Provided Firebase Configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAPj-yO4GWmnrpDpBxz5oA0xwLO2O0jA-s",
+    authDomain: "dhan-tts.firebaseapp.com",
+    projectId: "dhan-tts",
+    storageBucket: "dhan-tts.firebasestorage.app",
+    messagingSenderId: "894848739961",
+    appId: "1:894848739961:web:b90ddf07e580d36ca4c2a8",
+    measurementId: "G-F2DX34T27R"
+  };
 
-        // --- INITIALIZATION ---
-        window.addEventListener('DOMContentLoaded', () => {
-            renderDemoVoices();
-            startCountdownTimer();
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-            if (userEmail) {
-                enterApp();
-            }
+  // Global App State
+  let currentUser = null;
+  let userData = {
+    isSubscribed: false,
+    gender: "",
+    hasClonedVoice: false,
+    clonedPitch: 1.08,
+    clonedRate: 0.96
+  };
+  let authMode = "login";
+  let selectedStudioVoice = "dhananjay";
+  let chatOpenedOnce = false;
+  let activeDemoBtn = null;
+  let currentDemoAudio = null;
 
-            if (window.speechSynthesis) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-            }
+  // 5 Male & 5 Female Demo Voices Data with GitHub voices/ folder paths
+  const demoVoices = {
+    male: [
+      { id: "m1", name: "Aarav", audioSrc: "voices/male-1-aarav.mp3", desc: "Deep & Warm Narrator", pitch: 0.85, rate: 0.95, text: "Namaste! Main Aarav hoon, Dhan TTS studio ki realistic male voice." },
+      { id: "m2", name: "Vikram", audioSrc: "voices/male-2-vikram.mp3", desc: "Crisp News & Documentary", pitch: 0.92, rate: 1.0, text: "Welcome to Dhan TTS. Experience crystal clear voice generation." },
+      { id: "m3", name: "Rohan", audioSrc: "voices/male-3-rohan.mp3", desc: "Friendly Conversational", pitch: 1.0, rate: 1.02, text: "Hello dosto, aap apne text ko turant natural audio mein badal sakte hain." },
+      { id: "m4", name: "Kabir", audioSrc: "voices/male-4-kabir.mp3", desc: "Calm Storytelling Tone", pitch: 0.88, rate: 0.9, text: "Har kahani ko ek behtareen aur asardar awaz ki zaroorat hoti hai." },
+      { id: "m5", name: "Aditya", audioSrc: "voices/male-5-aditya.mp3", desc: "Energetic Promo Voice", pitch: 1.05, rate: 1.06, text: "Upgrade to Dhan TTS Pro today and unlock studio quality AI voices." }
+    ],
+    female: [
+      { id: "f1", name: "Sophia", audioSrc: "voices/female-1-sophia.mp3", desc: "Soft & Expressive English", pitch: 1.25, rate: 0.96, text: "Hello! I am Sophia, your natural AI voice assistant on Dhan TTS." },
+      { id: "f2", name: "Ananya", audioSrc: "voices/female-2-ananya.mp3", desc: "Sweet Hindi & Hinglish", pitch: 1.32, rate: 0.98, text: "Namaste! Dhan TTS par aapka swagat hai. Meri awaz bilkul natural hai." },
+      { id: "f3", name: "Chloe", audioSrc: "voices/female-3-chloe.mp3", desc: "Modern Studio Presenter", pitch: 1.2, rate: 1.02, text: "Create high quality voiceovers for your videos in just one click." },
+      { id: "f4", name: "Meera", audioSrc: "voices/female-4-meera.mp3", desc: "Gentle Audiobook Voice", pitch: 1.28, rate: 0.92, text: "Aap kisi bhi bhasha mein likh kar sundar audio taiyar kar sakte hain." },
+      { id: "f5", name: "Aria", audioSrc: "voices/female-5-aria.mp3", desc: "Clear Commercial Voice", pitch: 1.35, rate: 1.0, text: "Dhan TTS delivers smooth, glitch-free speech synthesis every single time." }
+    ]
+  };
+
+  // Toast Helper
+  window.showToast = (message, type = "success") => {
+    const container = document.getElementById("toast-container");
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  };
+
+  // Auth Tab Switcher
+  window.switchAuthMode = (mode) => {
+    authMode = mode;
+    document.getElementById("tab-login-btn").classList.toggle("active", mode === "login");
+    document.getElementById("tab-signup-btn").classList.toggle("active", mode === "signup");
+    document.getElementById("forgot-pass-link").classList.toggle("hidden", mode === "signup");
+    document.getElementById("auth-submit-btn").innerHTML = mode === "login"
+      ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
+      : '<i class="fa-solid fa-user-plus"></i> Create Account';
+  };
+
+  // Handle Login / Sign Up
+  window.handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+
+    try {
+      if (authMode === "signup") {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: email,
+          isSubscribed: false,
+          gender: "",
+          hasClonedVoice: false,
+          createdAt: new Date().toISOString()
         });
+        showToast("Account created successfully!");
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Welcome back to Dhan TTS!");
+      }
+    } catch (err) {
+      let msg = err.message.replace("Firebase:", "").trim();
+      showToast(msg, "error");
+    }
+  };
 
-        // --- AUTHENTICATION ---
-        function switchAuthMode(mode) {
-            authMode = mode;
-            document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
-            document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
-            document.getElementById('auth-submit-btn').textContent = mode === 'signin' ? 'Sign In' : 'Create Account';
+  // Forgot Password
+  window.handleForgotPassword = async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    if (!email) {
+      showToast("Please enter your email address first.", "error");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showToast("Password reset link sent to your email!");
+    } catch (err) {
+      showToast(err.message.replace("Firebase:", "").trim(), "error");
+    }
+  };
+
+  // Logout
+  window.handleLogout = async () => {
+    stopAllDemoAudio();
+    await signOut(auth);
+    showToast("Signed out successfully.");
+  };
+
+  // Listen to Auth State & Sync Persistent User Data from Firestore + Local Backup
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      document.getElementById("profile-email-display").textContent = user.email;
+
+      await loadUserProfile(user.uid, user.email);
+      renderDemoVoices();
+      startOfferCountdown();
+    } else {
+      currentUser = null;
+      document.getElementById("auth-screen").classList.remove("hidden");
+      document.getElementById("main-app").classList.add("hidden");
+    }
+  });
+
+  async function loadUserProfile(uid, email) {
+    const localBackup = JSON.parse(localStorage.getItem(`dhan_tts_${uid}`) || "null");
+    try {
+      const userRef = doc(db, "users", uid);
+      const snap = await getDoc(userRef);
+      if (snap.exists()) {
+        userData = { ...userData, ...snap.data() };
+        if (localBackup?.isSubscribed && !userData.isSubscribed) {
+          userData.isSubscribed = true;
+          await updateDoc(userRef, { isSubscribed: true });
         }
+      } else {
+        userData = localBackup || { email, isSubscribed: false, gender: "", hasClonedVoice: false };
+        await setDoc(userRef, userData);
+      }
+    } catch (e) {
+      if (localBackup) userData = { ...userData, ...localBackup };
+    }
+    localStorage.setItem(`dhan_tts_${uid}`, JSON.stringify(userData));
+    applyUserStateToUI();
+  }
 
-        function handleAuth(e) {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const pass = document.getElementById('auth-pass').value.trim();
-            if (!email || !pass) return;
+  async function persistUserData() {
+    if (!currentUser) return;
+    localStorage.setItem(`dhan_tts_${currentUser.uid}`, JSON.stringify(userData));
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true });
+    } catch (e) {
+      console.warn("Firestore sync deferred:", e);
+    }
+  }
 
-            userEmail = email;
-            localStorage.setItem('dhan_tts_email', userEmail);
-            enterApp();
-        }
+  function applyUserStateToUI() {
+    const isPro = Boolean(userData.isSubscribed);
 
-        function enterApp() {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('profile-email-display').textContent = userEmail;
-            applyProStatusUI();
-            initChat();
-        }
+    // Header Badge
+    const badge = document.getElementById("header-plan-badge");
+    badge.textContent = isPro ? "PRO ACTIVE" : "Free Plan";
+    badge.classList.toggle("active", isPro);
 
-        function logoutUser() {
-            localStorage.removeItem('dhan_tts_email');
-            userEmail = '';
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-        }
+    // Subscription Page Views
+    document.getElementById("unsubscribed-view").classList.toggle("hidden", isPro);
+    document.getElementById("subscribed-view").classList.toggle("hidden", !isPro);
 
-        // --- NAVIGATION ---
-        function navigate(tab) {
-            const sections = ['home', 'subscription', 'studio', 'chat', 'profile'];
-            sections.forEach(s => {
-                document.getElementById('sec-' + s).classList.add('hidden');
-                document.getElementById('nav-' + s).classList.remove('active');
-            });
-            document.getElementById('sec-' + tab).classList.remove('hidden');
-            document.getElementById('nav-' + tab).classList.add('active');
+    // Studio (+) Pro Features Visibility
+    document.getElementById("pro-studio-controls").classList.toggle("hidden", !isPro);
 
-            if (tab === 'chat') {
-                initChat();
-            }
-        }
+    // Cloned Voice Card Visibility
+    if (userData.hasClonedVoice) {
+      document.getElementById("cloned-voice-card").classList.remove("hidden");
+    }
 
-        // --- HOME DEMO VOICES ---
-        function renderDemoVoices() {
-            const maleContainer = document.getElementById('male-demos');
-            const femaleContainer = document.getElementById('female-demos');
+    // Gender Buttons
+    document.getElementById("gender-male-btn").classList.toggle("active", userData.gender === "Male");
+    document.getElementById("gender-female-btn").classList.toggle("active", userData.gender === "Female");
+  }
 
-            const createCard = (item, gender) => `
-                <div class="demo-card">
-                    <div class="demo-info">
-                        <h4>${item.name}</h4>
-                        <p>${item.desc}</p>
-                    </div>
-                    <button class="play-btn" onclick="playDemoVoice(this, '${item.text.replace(/'/g, "\\'")}', '${gender}', ${item.pitch}, ${item.rate})" aria-label="Play Demo">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    </button>
-                </div>
-            `;
+  // Tab Navigation
+  window.switchTab = (tabName) => {
+    stopAllDemoAudio();
 
-            maleContainer.innerHTML = demoVoicesData.male.map(v => createCard(v, 'male')).join('');
-            femaleContainer.innerHTML = demoVoicesData.female.map(v => createCard(v, 'female')).join('');
-        }
+    const tabs = ["home", "subscription", "studio", "chat", "profile"];
+    tabs.forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+    });
 
-        function playDemoVoice(btn, text, gender, pitch, rate) {
-            if (!('speechSynthesis' in window)) {
-                alert('Speech synthesis is not supported in this browser.');
-                return;
-            }
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
 
-            window.speechSynthesis.cancel();
-            if (currentPlayingBtn) {
-                currentPlayingBtn.classList.remove('playing');
-                currentPlayingBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
-            }
+    // Record exact timestamp when Chat Support opens for the first time
+    if (tabName === "chat" && !chatOpenedOnce) {
+      chatOpenedOnce = true;
+      const now = new Date();
+      document.getElementById("initial-chat-time").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+  };
 
-            if (currentPlayingBtn === btn) {
-                currentPlayingBtn = null;
-                return;
-            }
+  // ================= BUILT-IN SPEECH ENGINE & AUDIO PLAYER =================
+  function getBestBrowserVoice(isFemale, preferHindi) {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
 
-            const utterance = new SpeechSynthesisUtterance(text);
-            const voices = window.speechSynthesis.getVoices();
-            if (voices.length > 0) {
-                const preferred = voices.find(v =>
-                    gender === 'female'
-                        ? /female|zira|samantha|victoria|google uk english female/i.test(v.name)
-                        : /male|david|daniel|alex|google uk english male/i.test(v.name)
-                );
-                if (preferred) utterance.voice = preferred;
-            }
-            utterance.pitch = pitch;
-            utterance.rate = rate;
+    let pool = voices;
+    if (preferHindi) {
+      const hiVoices = voices.filter(v => v.lang.includes("hi") || v.lang.includes("IN"));
+      if (hiVoices.length) pool = hiVoices;
+    }
 
-            btn.classList.add('playing');
-            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-            currentPlayingBtn = btn;
+    const femaleKeywords = ["female", "woman", "zira", "samantha", "victoria", "google हिन्दी", "heera", "swara", "veena", "aria", "jenny"];
+    const maleKeywords = ["male", "man", "david", "mark", "ravi", "hemant", "madhur", "prabhat", "daniel", "alex"];
 
-            utterance.onend = () => {
-                btn.classList.remove('playing');
-                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
-                currentPlayingBtn = null;
-            };
+    const targetList = isFemale ? femaleKeywords : maleKeywords;
+    const matched = pool.find(v => targetList.some(k => v.name.toLowerCase().includes(k)));
+    return matched || pool[0];
+  }
 
-            window.speechSynthesis.speak(utterance);
-        }
+  function detectHindiOrHinglish(text) {
+    if (/[\u0900-\u097F]/.test(text)) return true;
+    const hinglishWords = /\b(hai|hain|hoon|ka|ki|ke|ko|apka|aapka|kaise|kar|sakta|mera|meri|namaste|dosto|aur|nahi|kya)\b/i;
+    return hinglishWords.test(text);
+  }
 
-        // --- SUBSCRIPTION & 24-HOUR LOOP COUNTDOWN ---
-        function startCountdownTimer() {
-            let endTime = localStorage.getItem('dhan_tts_offer_end');
-            const now = Date.now();
-            if (!endTime || now >= parseInt(endTime, 10)) {
-                endTime = now + 24 * 60 * 60 * 1000;
-                localStorage.setItem('dhan_tts_offer_end', endTime);
-            }
+  function stopAllDemoAudio() {
+    if (currentDemoAudio) {
+      currentDemoAudio.pause();
+      currentDemoAudio.currentTime = 0;
+      currentDemoAudio = null;
+    }
+    window.speechSynthesis.cancel();
+    resetDemoPlayIcons();
+  }
 
-            setInterval(() => {
-                let target = parseInt(localStorage.getItem('dhan_tts_offer_end'), 10);
-                let diff = target - Date.now();
+  // Render Home Demo Voices
+  function renderDemoVoices() {
+    const maleBox = document.getElementById("male-demo-list");
+    const femaleBox = document.getElementById("female-demo-list");
 
-                if (diff <= 0) {
-                    target = Date.now() + 24 * 60 * 60 * 1000;
-                    localStorage.setItem('dhan_tts_offer_end', target);
-                    diff = target - Date.now();
-                }
+    maleBox.innerHTML = demoVoices.male.map(v => `
+      <div class="voice-item">
+        <div class="voice-meta">
+          <div class="voice-avatar male-av"><i class="fa-solid fa-microphone"></i></div>
+          <div class="voice-info">
+            <h4>${v.name}</h4>
+            <p>${v.desc}</p>
+          </div>
+        </div>
+        <button class="play-btn" id="btn-${v.id}" onclick="playDemoVoice('${v.id}', 'male')">
+          <i class="fa-solid fa-play"></i>
+        </button>
+      </div>
+    `).join("");
 
-                const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
-                const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-                const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+    femaleBox.innerHTML = demoVoices.female.map(v => `
+      <div class="voice-item">
+        <div class="voice-meta">
+          <div class="voice-avatar female-av"><i class="fa-solid fa-microphone"></i></div>
+          <div class="voice-info">
+            <h4>${v.name}</h4>
+            <p>${v.desc}</p>
+          </div>
+        </div>
+        <button class="play-btn" id="btn-${v.id}" onclick="playDemoVoice('${v.id}', 'female')">
+          <i class="fa-solid fa-play"></i>
+        </button>
+      </div>
+    `).join("");
+  }
 
-                document.getElementById('offer-timer').textContent = `${hrs}:${mins}:${secs}`;
-            }, 1000);
-        }
+  function resetDemoPlayIcons() {
+    document.querySelectorAll(".play-btn").forEach(btn => {
+      btn.classList.remove("playing");
+      btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+    });
+    activeDemoBtn = null;
+  }
 
-        function toggleQrSection() {
-            const qrBox = document.getElementById('qr-payment-box');
-            qrBox.classList.toggle('hidden');
-        }
+  window.playDemoVoice = (id, gender) => {
+    const btn = document.getElementById(`btn-${id}`);
+    const wasPlaying = btn.classList.contains("playing");
+    stopAllDemoAudio();
 
-        function verifyActivationKey() {
-            const key = document.getElementById('activation-key-input').value.trim();
-            if (key === '12082008') {
-                isPro = true;
-                localStorage.setItem('dhan_tts_pro', 'true');
-                applyProStatusUI();
-                showModal('Your Dhan TTS subscription has been unlocked.');
-            } else {
-                alert('Invalid activation key. Please enter the valid key.');
-            }
-        }
+    if (wasPlaying) return;
 
-        function applyProStatusUI() {
-            if (isPro) {
-                document.getElementById('header-badge').classList.remove('hidden');
-                document.getElementById('pro-studio-controls').classList.remove('hidden');
+    const voiceObj = demoVoices[gender].find(v => v.id === id);
+    if (!voiceObj) return;
 
-                // Enable Chat Input
-                const chatInput = document.getElementById('chat-input');
-                const chatBtn = document.getElementById('chat-send-btn');
-                chatInput.disabled = false;
-                chatInput.placeholder = 'Type your message...';
-                chatBtn.disabled = false;
-            }
-        }
+    btn.classList.add("playing");
+    btn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+    activeDemoBtn = btn;
 
-        function showModal(msg) {
-            document.getElementById('popup-message').textContent = msg;
-            document.getElementById('popup-modal').classList.add('show');
-        }
+    const audio = new Audio(voiceObj.audioSrc);
+    currentDemoAudio = audio;
 
-        function closeModal() {
-            document.getElementById('popup-modal').classList.remove('show');
-        }
+    audio.onended = () => {
+      currentDemoAudio = null;
+      resetDemoPlayIcons();
+    };
 
-        // --- STUDIO (+) TTS & OFFLINE AUDIO ENGINE ---
-        function updateCharCount() {
-            const len = document.getElementById('tts-prompt').value.length;
-            document.getElementById('char-count').textContent = len;
-        }
+    // Fallback to browser speech synthesis if MP3 is not yet uploaded
+    audio.onerror = () => {
+      currentDemoAudio = null;
+      const utter = new SpeechSynthesisUtterance(voiceObj.text);
+      const isFemale = gender === "female";
+      const preferHindi = detectHindiOrHinglish(voiceObj.text);
+      const sysVoice = getBestBrowserVoice(isFemale, preferHindi);
 
-        function handlePrimaryGenerate() {
-            const text = document.getElementById('tts-prompt').value.trim();
-            if (!text) {
-                alert('Please enter text between 1 and 10,000 characters.');
-                return;
-            }
-            if (!isPro) {
-                alert('Please unlock the Pro subscription to access voice selection, cloning, and audio downloads.');
-                navigate('subscription');
-                return;
-            }
-            synthesizeAndPrepareAudio();
-        }
+      if (sysVoice) utter.voice = sysVoice;
+      utter.lang = preferHindi ? "hi-IN" : "en-US";
+      utter.pitch = voiceObj.pitch;
+      utter.rate = voiceObj.rate;
 
-        function cloneUserVoice() {
-            const fileInput = document.getElementById('clone-audio-file');
-            if (!fileInput.files || fileInput.files.length === 0) {
-                alert('Please select an audio file first to clone your voice.');
-                return;
-            }
-            const clonedOption = document.getElementById('cloned-voice-option');
-            clonedOption.classList.remove('hidden');
-            clonedOption.querySelector('input').checked = true;
-            showModal('Your voice clone ("Your Voice") has been created and selected.');
-        }
+      utter.onend = () => resetDemoPlayIcons();
+      utter.onerror = () => resetDemoPlayIcons();
+      window.speechSynthesis.speak(utter);
+    };
 
-        function synthesizeAndPrepareAudio() {
-            const text = document.getElementById('tts-prompt').value.trim();
-            if (!text) {
-                alert('Please enter your text prompt first.');
-                return;
-            }
+    audio.play().catch(() => audio.onerror());
+  };
 
-            const selectedVoice = document.querySelector('input[name="selected_voice"]:checked')?.value || 'dhananjay';
+  // ================= SUBSCRIPTION & 24-HOUR LOOP COUNTDOWN =================
+  let timerStarted = false;
+  function startOfferCountdown() {
+    if (timerStarted) return;
+    timerStarted = true;
+    const DURATION = 24 * 60 * 60 * 1000;
+    let endTime = Number(localStorage.getItem("dhan_tts_offer_end"));
+    if (!endTime || endTime <= Date.now()) {
+      endTime = Date.now() + DURATION;
+      localStorage.setItem("dhan_tts_offer_end", endTime);
+    }
 
-            // 1. Live Instant Speech Playback via Browser Native Speech Engine
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                const voices = window.speechSynthesis.getVoices();
+    setInterval(() => {
+      let remaining = endTime - Date.now();
+      if (remaining <= 0) {
+        endTime = Date.now() + DURATION;
+        localStorage.setItem("dhan_tts_offer_end", endTime);
+        remaining = DURATION;
+      }
+      const hrs = String(Math.floor(remaining / 3600000)).padStart(2, "0");
+      const mins = String(Math.floor((remaining % 3600000) / 60000)).padStart(2, "0");
+      const secs = String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0");
+      const el = document.getElementById("offer-timer");
+      if (el) el.textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+  }
 
-                if (selectedVoice === 'evelyn') {
-                    const fem = voices.find(v => /female|zira|samantha|victoria|google uk english female/i.test(v.name));
-                    if (fem) utterance.voice = fem;
-                    utterance.pitch = 1.25;
-                    utterance.rate = 0.98;
-                } else if (selectedVoice === 'cloned') {
-                    utterance.pitch = 1.05;
-                    utterance.rate = 0.96;
-                } else {
-                    const male = voices.find(v => /male|david|daniel|alex|google uk english male/i.test(v.name));
-                    if (male) utterance.voice = male;
-                    utterance.pitch = 0.88;
-                    utterance.rate = 0.95;
-                }
-                window.speechSynthesis.speak(utterance);
-            }
+  window.toggleQrPayment = () => {
+    const box = document.getElementById("qr-payment-box");
+    box.classList.toggle("hidden");
+  };
 
-            // 2. Generate Offline Downloadable WAV Audio Buffer (Zero External API Required)
-            generatedWavBlob = buildOfflineAudioWav(text, selectedVoice);
-            const audioUrl = URL.createObjectURL(generatedWavBlob);
-            const player = document.getElementById('tts-audio-player');
-            player.src = audioUrl;
-            document.getElementById('audio-result-box').classList.remove('hidden');
-        }
+  window.verifyActivationKey = async () => {
+    const key = document.getElementById("activation-key-input").value.trim();
+    if (key === "12082008") {
+      userData.isSubscribed = true;
+      await persistUserData();
+      applyUserStateToUI();
+      document.getElementById("unlock-modal").classList.remove("hidden");
+    } else {
+      showToast("Invalid activation key. Please check and try again.", "error");
+    }
+  };
 
-        function downloadGeneratedAudio() {
-            if (!generatedWavBlob) {
-                synthesizeAndPrepareAudio();
-            }
-            if (!generatedWavBlob) return;
+  window.closeUnlockModal = () => {
+    document.getElementById("unlock-modal").classList.add("hidden");
+    switchTab("studio");
+  };
 
-            const url = URL.createObjectURL(generatedWavBlob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            a.download = `Dhan_TTS_${Date.now()}.wav`;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }, 100);
-        }
+  // ================= STUDIO (+) TTS & CLONING =================
+  window.updateCharCount = () => {
+    const len = document.getElementById("tts-prompt").value.length;
+    document.getElementById("char-count").textContent = len;
+  };
 
-        // Self-contained Formant Vocal Synthesis to valid 16-bit PCM WAV Blob
-        function buildOfflineAudioWav(text, voiceType) {
-            const quality = document.getElementById('audio-quality').value;
-            const sampleRate = quality === 'high' ? 48000 : 44100;
-            const duration = Math.min(Math.max(text.length * 0.065, 1.5), 30);
-            const numSamples = Math.floor(sampleRate * duration);
-            const buffer = new ArrayBuffer(44 + numSamples * 2);
-            const view = new DataView(buffer);
+  window.selectStudioVoice = (voiceKey, cardEl) => {
+    selectedStudioVoice = voiceKey;
+    document.querySelectorAll(".voice-radio-card").forEach(c => {
+      c.classList.remove("selected");
+      const icon = c.querySelector("i:last-child");
+      icon.className = "fa-regular fa-circle";
+      icon.style.color = "var(--text-muted)";
+    });
+    cardEl.classList.add("selected");
+    const activeIcon = cardEl.querySelector("i:last-child");
+    activeIcon.className = "fa-solid fa-circle-check";
+    activeIcon.style.color = "var(--primary)";
+  };
 
-            const writeStr = (offset, str) => {
-                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-            };
+  window.cloneUserVoice = async () => {
+    const fileInput = document.getElementById("clone-audio-file");
+    if (!fileInput.files || !fileInput.files.length) {
+      showToast("Please select an audio file first to clone your voice.", "error");
+      return;
+    }
 
-            writeStr(0, 'RIFF');
-            view.setUint32(4, 36 + numSamples * 2, true);
-            writeStr(8, 'WAVE');
-            writeStr(12, 'fmt ');
-            view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);
-            view.setUint16(22, 1, true);
-            view.setUint32(24, sampleRate, true);
-            view.setUint32(28, sampleRate * 2, true);
-            view.setUint16(32, 2, true);
-            view.setUint16(34, 16, true);
-            writeStr(36, 'data');
-            view.setUint32(40, numSamples * 2, true);
+    const file = fileInput.files[0];
+    const pitchOffset = 0.95 + ((file.size % 25) / 100);
+    userData.hasClonedVoice = true;
+    userData.clonedPitch = Number(pitchOffset.toFixed(2));
+    await persistUserData();
 
-            const baseFreq = voiceType === 'evelyn' ? 215 : (voiceType === 'cloned' ? 165 : 120);
-            const syllableRate = 4.2;
+    const clonedCard = document.getElementById("cloned-voice-card");
+    clonedCard.classList.remove("hidden");
+    selectStudioVoice("cloned", clonedCard);
+    showToast("Voice cloned successfully! 'Apka Awaz' is now ready.");
+  };
 
-            for (let i = 0; i < numSamples; i++) {
-                const t = i / sampleRate;
-                const charIdx = Math.floor((t / duration) * text.length);
-                const charCode = text.charCodeAt(charIdx) || 32;
-                const isSpace = charCode === 32;
+  window.generateStudioSpeech = () => {
+    const text = document.getElementById("tts-prompt").value.trim();
+    if (!text) {
+      showToast("Please enter text between 1 and 10,000 characters.", "error");
+      return;
+    }
 
-                const envelope = isSpace ? 0.02 : Math.abs(Math.sin(Math.PI * syllableRate * t));
-                const f0 = baseFreq + (charCode % 25) * 1.4;
-                const wave =
-                    0.55 * Math.sin(2 * Math.PI * f0 * t) +
-                    0.30 * Math.sin(2 * Math.PI * (f0 * 2) * t) +
-                    0.15 * Math.sin(2 * Math.PI * (f0 * 3) * t);
+    stopAllDemoAudio();
+    const utter = new SpeechSynthesisUtterance(text);
+    const preferHindi = detectHindiOrHinglish(text);
 
-                const sample = Math.max(-1, Math.min(1, wave * envelope * 0.6));
-                view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
-            }
+    let isFemale = false;
+    let pitch = 0.92;
+    let rate = 0.98;
 
-            return new Blob([view], { type: 'audio/wav' });
-        }
+    if (userData.isSubscribed) {
+      if (selectedStudioVoice === "evelyn") {
+        isFemale = true;
+        pitch = 1.24;
+        rate = 0.98;
+      } else if (selectedStudioVoice === "cloned") {
+        isFemale = userData.gender === "Female";
+        pitch = userData.clonedPitch || 1.05;
+        rate = 0.97;
+      } else {
+        isFemale = false;
+        pitch = 0.9;
+        rate = 0.96;
+      }
+    }
 
-        // --- CHAT SUPPORT ---
-        function initChat() {
-            const list = document.getElementById('chat-messages-list');
-            let firstOpenTime = localStorage.getItem('dhan_tts_chat_first_time');
+    const sysVoice = getBestBrowserVoice(isFemale, preferHindi);
+    if (sysVoice) utter.voice = sysVoice;
+    utter.lang = preferHindi ? "hi-IN" : "en-US";
+    utter.pitch = pitch;
+    utter.rate = rate;
 
-            if (!firstOpenTime) {
-                const now = new Date();
-                firstOpenTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                localStorage.setItem('dhan_tts_chat_first_time', firstOpenTime);
-            }
+    utter.onstart = () => showToast("Playing generated AI voice...");
+    utter.onerror = () => showToast("Audio playback interrupted.", "error");
+    window.speechSynthesis.speak(utter);
+  };
 
-            if (list.children.length === 0) {
-                appendMessage('How can I help you?', 'bot', firstOpenTime);
-            }
-        }
+  // Pure Client-Side Synthesized WAV File Generator (Zero External API)
+  window.downloadGeneratedAudio = () => {
+    const text = document.getElementById("tts-prompt").value.trim();
+    if (!text) {
+      showToast("Enter text before downloading audio.", "error");
+      return;
+    }
 
-        function appendMessage(text, sender, customTime) {
-            const list = document.getElementById('chat-messages-list');
-            const time = customTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    try {
+      const sampleRate = 22050;
+      const durationSec = Math.min(Math.max(Math.ceil(text.length * 0.065), 2), 30);
+      const numSamples = sampleRate * durationSec;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
 
-            const div = document.createElement('div');
-            div.className = `msg-bubble ${sender === 'user' ? 'msg-user' : 'msg-bot'}`;
-            div.innerHTML = `${text}<span class="msg-time">${time}</span>`;
-            list.appendChild(div);
-            list.scrollTop = list.scrollHeight;
-        }
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
 
-        function sendChatMessage(e) {
-            e.preventDefault();
-            if (!isPro) return;
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
 
-            const input = document.getElementById('chat-input');
-            const msg = input.value.trim();
-            if (!msg) return;
+      const baseFreq = selectedStudioVoice === "evelyn" ? 215 : 135;
+      for (let i = 0; i < numSamples; i++) {
+        const charIdx = Math.floor((i / numSamples) * text.length);
+        const charCode = text.charCodeAt(charIdx) || 32;
+        const isSpace = charCode === 32;
+        const t = i / sampleRate;
+        const modFreq = baseFreq + (charCode % 45);
+        const envelope = isSpace ? 0.01 : 0.25 * Math.sin(Math.PI * ((i % 2205) / 2205));
+        const sample = Math.sin(2 * Math.PI * modFreq * t) * envelope;
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
 
-            appendMessage(msg, 'user');
-            input.value = '';
+      const blob = new Blob([buffer], { type: "audio/wav" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Dhan-TTS-${selectedStudioVoice}-${Date.now()}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Audio file downloaded!");
+    } catch (e) {
+      showToast("Could not generate audio file.", "error");
+    }
+  };
 
-            setTimeout(() => {
-                appendMessage('Live chat support is currently unavailable. Please try again after some time. We apologize for the inconvenience.', 'bot');
-            }, 500);
-        }
+  // ================= CHAT SUPPORT =================
+  window.sendChatMessage = (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-input-field");
+    const msg = input.value.trim();
+    if (!msg) return;
 
-        // --- PROFILE ---
-        function selectGender(gender) {
-            document.getElementById('gender-male').classList.toggle('selected', gender === 'Male');
-            document.getElementById('gender-female').classList.toggle('selected', gender === 'Female');
-            localStorage.setItem('dhan_tts_gender', gender);
-        }
-    </script>
+    if (!userData.isSubscribed) {
+      showToast("Please activate your subscription to use Live Chat Support.", "error");
+      return;
+    }
+
+    const box = document.getElementById("chat-messages-box");
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const userBubble = document.createElement("div");
+    userBubble.className = "msg-bubble msg-user";
+    userBubble.innerHTML = `${escapeHtml(msg)}<span class="msg-time">${timeStr}</span>`;
+    box.appendChild(userBubble);
+    input.value = "";
+    box.scrollTop = box.scrollHeight;
+
+    setTimeout(() => {
+      const replyBubble = document.createElement("div");
+      replyBubble.className = "msg-bubble msg-bot";
+      const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      replyBubble.innerHTML = `Abhi chat suvidha available nahi hai, aap dubara kuch samay baad koshish karein aur uske liye sorry.<span class="msg-time">${replyTime}</span>`;
+      box.appendChild(replyBubble);
+      box.scrollTop = box.scrollHeight;
+    }, 550);
+  };
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // ================= PROFILE GENDER =================
+  window.saveGender = async (gender) => {
+    userData.gender = gender;
+    await persistUserData();
+    applyUserStateToUI();
+    showToast(`Gender updated to ${gender}`);
+  };
+
+  // Preload browser speech voices
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+</script>
 </body>
 </html>
